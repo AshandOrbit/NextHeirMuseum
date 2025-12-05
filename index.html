@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextHeir Museum — Institutional-Grade Digital Preservation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #1A1A2E;
+            --navy-light: #2D2D44;
+            --navy-dark: #0F0F1A;
+            --silver: #C0C0C0;
+            --silver-light: #E8E8E8;
+            --platinum: #E5E4E2;
+            --gold: #D4AF37;
+            --gold-dark: #B8860B;
+            --cream: #FDF5E6;
+            --champagne: #F7E7CE;
+            --noir: #0A0A0A;
+            --velvet: #121212;
+            --smoke: #1A1A1A;
+            --slate: #2A2A2A;
+            --text-muted: #888;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--noir);
+            color: var(--cream);
+            line-height: 1.7;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--navy);
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        
+        .logo-mark {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--silver) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--cream);
+            font-size: 1rem;
+            box-shadow: 0 0 20px rgba(192, 192, 192, 0.3);
+        }
+        
+        .logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            color: var(--cream);
+        }
+        
+        .logo-text span {
+            color: var(--silver);
+        }
+        
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .nav a {
+            padding: 0.5rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            border-radius: 6px;
+        }
+        
+        .nav a:hover { color: var(--cream); }
+        
+        .nav-cta {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%) !important;
+            color: var(--platinum) !important;
+            border: 1px solid var(--silver) !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Geometric decorations */
+        .geo-circle {
+            position: absolute;
+            border: 1px solid var(--silver);
+            border-radius: 50%;
+            opacity: 0.2;
+        }
+        
+        .geo-square {
+            position: absolute;
+            border: 1px solid var(--silver);
+            opacity: 0.15;
+        }
+        
+        .geo-corner {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            opacity: 0.4;
+        }
+        
+        .geo-corner::before,
+        .geo-corner::after {
+            content: '';
+            position: absolute;
+            background: var(--silver);
+        }
+        
+        .geo-corner.tl::before { top: 0; left: 0; width: 100%; height: 1px; }
+        .geo-corner.tl::after { top: 0; left: 0; width: 1px; height: 100%; }
+        .geo-corner.tr::before { top: 0; right: 0; width: 100%; height: 1px; }
+        .geo-corner.tr::after { top: 0; right: 0; width: 1px; height: 100%; }
+        .geo-corner.bl::before { bottom: 0; left: 0; width: 100%; height: 1px; }
+        .geo-corner.bl::after { bottom: 0; left: 0; width: 1px; height: 100%; }
+        .geo-corner.br::before { bottom: 0; right: 0; width: 100%; height: 1px; }
+        .geo-corner.br::after { bottom: 0; right: 0; width: 1px; height: 100%; }
+        
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 2rem 6rem;
+            position: relative;
+            background: radial-gradient(ellipse at center, rgba(192, 192, 192, 0.08) 0%, transparent 60%);
+        }
+        
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 200px;
+            background: linear-gradient(to top, var(--noir) 0%, transparent 100%);
+        }
+        
+        .hero .geo-circle.c1 { width: 500px; height: 500px; top: 5%; left: -150px; }
+        .hero .geo-circle.c2 { width: 300px; height: 300px; bottom: 15%; right: -50px; }
+        .hero .geo-square.s1 { width: 200px; height: 200px; top: 10%; right: 10%; transform: rotate(15deg); }
+        .hero .geo-square.s2 { width: 100px; height: 100px; bottom: 25%; left: 10%; transform: rotate(-10deg); }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            background: var(--navy);
+            border: 1px solid var(--silver);
+            border-radius: 50px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--platinum);
+            margin-bottom: 2rem;
+        }
+        
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+            font-weight: 300;
+            color: var(--cream);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero-title em {
+            color: var(--silver);
+            font-style: italic;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--champagne);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.8;
+        }
+        
+        .btn-primary {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            border: 1px solid var(--silver);
+            border-radius: 6px;
+            color: var(--platinum);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            box-shadow: 0 0 30px rgba(192, 192, 192, 0.2);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 40px rgba(192, 192, 192, 0.3);
+            background: linear-gradient(135deg, var(--navy-light) 0%, var(--silver) 100%);
+            color: var(--noir);
+        }
+        
+        /* Sections */
+        .section {
+            padding: 6rem 2rem;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        
+        .section-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--silver);
+            margin-bottom: 0.75rem;
+        }
+        
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 5vw, 2.75rem);
+            font-weight: 300;
+            color: var(--cream);
+            margin-bottom: 1rem;
+        }
+        
+        .section-subtitle {
+            color: var(--text-muted);
+            max-width: 550px;
+            margin: 0 auto;
+        }
+        
+        /* Who We Serve */
+        .serve-section {
+            background: linear-gradient(180deg, var(--noir) 0%, var(--velvet) 100%);
+        }
+        
+        .serve-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        
+        .serve-card {
+            background: var(--smoke);
+            border: 1px solid var(--slate);
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .serve-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--navy), var(--silver), var(--navy));
+        }
+        
+        .serve-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--silver);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(192, 192, 192, 0.15);
+        }
+        
+        .serve-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .serve-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            color: var(--cream);
+            margin-bottom: 0.5rem;
+        }
+        
+        .serve-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        
+        /* Capabilities */
+        .capabilities-section {
+            background: var(--velvet);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .capabilities-section .geo-circle.c1 { width: 400px; height: 400px; top: -100px; right: -150px; }
+        .capabilities-section .geo-square.s1 { width: 150px; height: 150px; bottom: 10%; left: 5%; transform: rotate(20deg); }
+        
+        .capabilities-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+        
+        .capability-card {
+            background: var(--smoke);
+            border: 1px solid var(--slate);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+        
+        .capability-card:hover {
+            border-color: var(--silver);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        
+        .capability-icon {
+            width: 60px; height: 60px;
+            background: var(--navy);
+            border: 1px solid var(--silver);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .capability-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.35rem;
+            color: var(--cream);
+            margin-bottom: 0.75rem;
+        }
+        
+        .capability-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        
+        /* Use Cases */
+        .usecases-section {
+            background: linear-gradient(180deg, var(--velvet) 0%, var(--noir) 100%);
+        }
+        
+        .usecases-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        
+        .usecases-content h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--cream);
+            margin-bottom: 1.5rem;
+        }
+        
+        .usecases-content h3 em {
+            color: var(--silver);
+            font-style: italic;
+        }
+        
+        .usecases-content p {
+            color: var(--champagne);
+            margin-bottom: 1rem;
+            line-height: 1.8;
+        }
+        
+        .usecases-list {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+        
+        .usecases-list li {
+            padding: 0.75rem 0;
+            color: var(--cream);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--slate);
+        }
+        
+        .usecases-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .usecases-list li::before {
+            content: '◆';
+            color: var(--silver);
+            font-size: 0.6rem;
+            margin-top: 0.4rem;
+        }
+        
+        /* Visual frame */
+        .visual-frame {
+            position: relative;
+            padding: 2.5rem;
+        }
+        
+        .visual-frame .geo-corner.tl { top: 0; left: 0; }
+        .visual-frame .geo-corner.tr { top: 0; right: 0; }
+        .visual-frame .geo-corner.bl { bottom: 0; left: 0; }
+        .visual-frame .geo-corner.br { bottom: 0; right: 0; }
+        
+        .museum-visual {
+            background: var(--smoke);
+            border: 1px solid var(--slate);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+        }
+        
+        .museum-visual-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.8;
+        }
+        
+        .museum-visual-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            color: var(--champagne);
+            font-style: italic;
+        }
+        
+        /* Integration */
+        .integration-section {
+            background: var(--noir);
+            position: relative;
+        }
+        
+        .integration-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(192, 192, 192, 0.05) 0%, transparent 60%);
+        }
+        
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            position: relative;
+        }
+        
+        .integration-card {
+            background: var(--velvet);
+            border: 1px solid var(--slate);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .integration-card:hover {
+            border-color: var(--silver);
+            transform: translateY(-4px);
+        }
+        
+        .integration-icon {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .integration-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--cream);
+            margin-bottom: 0.25rem;
+        }
+        
+        .integration-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        /* Pricing */
+        .pricing-section {
+            background: var(--velvet);
+            position: relative;
+        }
+        
+        .pricing-section .geo-circle.c1 { width: 300px; height: 300px; top: 10%; left: -100px; }
+        
+        .pricing-card {
+            background: var(--smoke);
+            border: 1px solid var(--silver);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--navy), var(--silver), var(--navy));
+        }
+        
+        .pricing-badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            background: var(--navy);
+            border: 1px solid var(--silver);
+            border-radius: 50px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--platinum);
+            margin-bottom: 1.5rem;
+        }
+        
+        .pricing-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            color: var(--cream);
+            margin-bottom: 1rem;
+        }
+        
+        .pricing-desc {
+            color: var(--champagne);
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+        
+        .pricing-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+        
+        .pricing-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--cream);
+        }
+        
+        .pricing-feature::before {
+            content: '✓';
+            color: var(--silver);
+            font-weight: 600;
+        }
+        
+        .pricing-cta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 1.5rem;
+        }
+        
+        /* CTA */
+        .cta-section {
+            background: var(--noir);
+            padding: 6rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .cta-section .geo-circle.c1 { width: 200px; height: 200px; top: 10%; left: 10%; }
+        .cta-section .geo-circle.c2 { width: 150px; height: 150px; bottom: 10%; right: 15%; }
+        
+        .cta-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--cream);
+            margin-bottom: 1rem;
+        }
+        
+        .cta-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--velvet);
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--navy);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .footer-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            color: var(--cream);
+        }
+        
+        .footer-brand span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'Montserrat', sans-serif;
+            margin-top: 0.25rem;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--silver);
+        }
+        
+        .footer-copy {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .serve-grid { grid-template-columns: repeat(2, 1fr); }
+            .capabilities-grid { grid-template-columns: 1fr; }
+            .usecases-grid { grid-template-columns: 1fr; }
+            .integration-grid { grid-template-columns: repeat(2, 1fr); }
+            .pricing-features { grid-template-columns: 1fr; }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content { flex-direction: column; gap: 1rem; }
+            .nav { flex-wrap: wrap; justify-content: center; }
+            .serve-grid { grid-template-columns: 1fr; }
+            .integration-grid { grid-template-columns: 1fr; }
+            .footer-content { flex-direction: column; gap: 1.5rem; text-align: center; }
+            .footer-links { flex-wrap: wrap; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="#" class="logo">
+                <div class="logo-mark">N</div>
+                <div class="logo-text">NextHeir <span>Museum</span></div>
+            </a>
+            <nav class="nav">
+                <a href="#serve">Who We Serve</a>
+                <a href="#capabilities">Capabilities</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#contact" class="nav-cta">Request Demo</a>
+            </nav>
+        </div>
+    </header>
+    
+    <section class="hero">
+        <div class="geo-circle c1"></div>
+        <div class="geo-circle c2"></div>
+        <div class="geo-square s1"></div>
+        <div class="geo-square s2"></div>
+        
+        <div class="hero-content">
+            <span class="hero-badge">Institutional Grade</span>
+            <h1 class="hero-title">Where Collections <em>Live Forever</em></h1>
+            <p class="hero-subtitle">Museum-quality digital preservation for institutions, collectors, and estates. Blockchain-verified provenance at scale. White-glove service for collections that matter.</p>
+            <a href="#contact" class="btn-primary">Request a Consultation</a>
+        </div>
+    </section>
+    
+    <section class="section serve-section" id="serve">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-label">Who We Serve</p>
+                <h2 class="section-title">Built for Institutions</h2>
+                <p class="section-subtitle">From world-class museums to private collections</p>
+            </div>
+            
+            <div class="serve-grid">
+                <div class="serve-card">
+                    <div class="serve-icon">🏛️</div>
+                    <h3 class="serve-name">Museums</h3>
+                    <p class="serve-desc">Digitize permanent collections. Create interactive provenance records. Enable virtual access worldwide.</p>
+                </div>
+                <div class="serve-card">
+                    <div class="serve-icon">🏠</div>
+                    <h3 class="serve-name">Private Collections</h3>
+                    <p class="serve-desc">High-net-worth individuals with significant holdings requiring professional documentation.</p>
+                </div>
+                <div class="serve-card">
+                    <div class="serve-icon">🔨</div>
+                    <h3 class="serve-name">Auction Houses</h3>
+                    <p class="serve-desc">Verified provenance that travels with pieces. Streamlined consignment documentation.</p>
+                </div>
+                <div class="serve-card">
+                    <div class="serve-icon">📜</div>
+                    <h3 class="serve-name">Estate Managers</h3>
+                    <p class="serve-desc">Complete inventory documentation. Heir designation. Transfer-ready records.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="section capabilities-section" id="capabilities">
+        <div class="geo-circle c1"></div>
+        <div class="geo-square s1"></div>
+        
+        <div class="container">
+            <div class="section-header">
+                <p class="section-label">Capabilities</p>
+                <h2 class="section-title">Enterprise Features</h2>
+                <p class="section-subtitle">Everything institutions need, nothing they don't</p>
+            </div>
+            
+            <div class="capabilities-grid">
+                <div class="capability-card">
+                    <div class="capability-icon">📊</div>
+                    <h4 class="capability-name">Bulk Import</h4>
+                    <p class="capability-desc">Migrate existing databases. Import thousands of items with automated mapping. CSV, XML, and API support.</p>
+                </div>
+                <div class="capability-card">
+                    <div class="capability-icon">🔗</div>
+                    <h4 class="capability-name">Blockchain Verification</h4>
+                    <p class="capability-desc">Every item sealed on-chain. Tamper-proof provenance. Permanent, decentralized records.</p>
+                </div>
+                <div class="capability-card">
+                    <div class="capability-icon">👥</div>
+                    <h4 class="capability-name">Multi-User Access</h4>
+                    <p class="capability-desc">Role-based permissions. Curator, researcher, and public access levels. Audit trails for every action.</p>
+                </div>
+                <div class="capability-card">
+                    <div class="capability-icon">🖼️</div>
+                    <h4 class="capability-name">High-Res Imaging</h4>
+                    <p class="capability-desc">Gigapixel support. 360° views. Condition documentation at microscopic detail.</p>
+                </div>
+                <div class="capability-card">
+                    <div class="capability-icon">🔌</div>
+                    <h4 class="capability-name">API Access</h4>
+                    <p class="capability-desc">Full REST API. Webhook integrations. Connect to existing collection management systems.</p>
+                </div>
+                <div class="capability-card">
+                    <div class="capability-icon">📱</div>
+                    <h4 class="capability-name">Public Portals</h4>
+                    <p class="capability-desc">Branded public-facing galleries. QR codes for in-person experiences. Virtual exhibitions.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="section usecases-section">
+        <div class="container">
+            <div class="usecases-grid">
+                <div class="usecases-content">
+                    <h3>Designed for <em>Scale</em></h3>
+                    <p>Whether you're documenting 50 pieces or 50,000, NextHeir Museum adapts to your needs. Our infrastructure handles the complexity so you can focus on the collection.</p>
+                    <ul class="usecases-list">
+                        <li>Permanent collection digitization</li>
+                        <li>Loan and exhibition tracking</li>
+                        <li>Condition reporting workflows</li>
+                        <li>Deaccession documentation</li>
+                        <li>Insurance and appraisal records</li>
+                        <li>Donor and acquisition histories</li>
+                        <li>Research and publication archives</li>
+                    </ul>
+                </div>
+                <div class="visual-frame">
+                    <div class="geo-corner tl"></div>
+                    <div class="geo-corner tr"></div>
+                    <div class="geo-corner bl"></div>
+                    <div class="geo-corner br"></div>
+                    <div class="museum-visual">
+                        <div class="museum-visual-icon">🏛️</div>
+                        <p class="museum-visual-text">"The permanent record for permanent collections."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="section integration-section">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-label">Integrations</p>
+                <h2 class="section-title">Works With Your Stack</h2>
+                <p class="section-subtitle">Connect to existing systems or use standalone</p>
+            </div>
+            
+            <div class="integration-grid">
+                <div class="integration-card">
+                    <div class="integration-icon">📦</div>
+                    <div class="integration-name">TMS</div>
+                    <div class="integration-desc">Gallery Systems</div>
+                </div>
+                <div class="integration-card">
+                    <div class="integration-icon">🗂️</div>
+                    <div class="integration-name">CollectiveAccess</div>
+                    <div class="integration-desc">Open Source</div>
+                </div>
+                <div class="integration-card">
+                    <div class="integration-icon">📊</div>
+                    <div class="integration-name">Axiell</div>
+                    <div class="integration-desc">EMu / Adlib</div>
+                </div>
+                <div class="integration-card">
+                    <div class="integration-icon">☁️</div>
+                    <div class="integration-name">Custom API</div>
+                    <div class="integration-desc">Any System</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="section pricing-section" id="pricing">
+        <div class="geo-circle c1"></div>
+        
+        <div class="container">
+            <div class="section-header">
+                <p class="section-label">Pricing</p>
+                <h2 class="section-title">Enterprise Licensing</h2>
+            </div>
+            
+            <div class="pricing-card">
+                <span class="pricing-badge">Custom Pricing</span>
+                <h3 class="pricing-title">Tailored to Your Collection</h3>
+                <p class="pricing-desc">Every institution is different. We build packages based on collection size, feature requirements, and integration needs. All plans include white-glove onboarding.</p>
+                
+                <div class="pricing-features">
+                    <div class="pricing-feature">Unlimited users</div>
+                    <div class="pricing-feature">API access</div>
+                    <div class="pricing-feature">Dedicated support</div>
+                    <div class="pricing-feature">Custom integrations</div>
+                    <div class="pricing-feature">Staff training</div>
+                    <div class="pricing-feature">Data migration</div>
+                    <div class="pricing-feature">SLA guarantee</div>
+                    <div class="pricing-feature">On-premise option</div>
+                </div>
+                
+                <a href="#contact" class="btn-primary">Request Pricing</a>
+                <p class="pricing-cta">Typically responds within 24 hours</p>
+            </div>
+        </div>
+    </section>
+    
+    <section class="cta-section" id="contact">
+        <div class="geo-circle c1"></div>
+        <div class="geo-circle c2"></div>
+        
+        <div class="container">
+            <h2 class="cta-title">Ready to Preserve Your Collection?</h2>
+            <p class="cta-subtitle">Schedule a consultation to discuss your institution's needs.</p>
+            <a href="mailto:museum@nextheir.io" class="btn-primary">Contact Our Team</a>
+        </div>
+    </section>
+    
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                NextHeir Museum
+                <span>Institutional-grade digital preservation.</span>
+            </div>
+            <div class="footer-links">
+                <a href="#">About</a>
+                <a href="#">Case Studies</a>
+                <a href="#">Documentation</a>
+                <a href="#">Contact</a>
+            </div>
+            <div class="footer-copy">
+                © 2025 NextHeir by Element United
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
